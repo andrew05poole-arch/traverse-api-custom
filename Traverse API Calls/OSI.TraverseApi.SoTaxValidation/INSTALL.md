@@ -190,6 +190,17 @@ Order Entry runs on every save (`ProcessYn = true` -> `TransactionHeaderProvider
 
 ---
 
+## Known behavior — pre-existing tax adjustments (TaxAmtAdj)
+
+If an order already carries a value in `tblSoTransHeader.TaxAmtAdj`, validation preserves it and
+the resulting `NetSalesTax = SalesTax + TaxAmtAdj` — i.e. calculated tax **plus** the adjustment
+(confirmed live on the FoodScience deployment: a pre-existing 2.18 adjustment doubled a 2.18
+Avalara result to Net 4.36). This is base-product behavior (`UpdateTaxAdjustment()` only resets
+adjustments on non-taxable orders; the desktop batch screen does the same). Check
+`TaxAmtAdj <> 0` orders before bulk validation, and see the FoodScience repo's SoTaxValidation
+README for the policy options (reset-before-recalc vs preserve-channel-net) if adjustments are
+common in the target environment.
+
 ## Design notes / why this bypasses the batch engine
 
 `TRAVERSE.Business.SalesOrder.TaxServiceTransactionValidation` (the class behind the WinForms
